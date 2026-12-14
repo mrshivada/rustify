@@ -7,30 +7,34 @@
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 0%, #43200c 0, #090909 58%); color: #fff; font: 16px system-ui, -apple-system, "Segoe UI", sans-serif; }
-    main { width: min(100%, 560px); padding: 34px; background: rgba(20,20,20,.96); border: 1px solid #603012; border-radius: 28px; box-shadow: 0 24px 80px #000b; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 18px; background: radial-gradient(circle at 50% 0%, #52240b 0, #080808 62%); color: #fff; font: 16px system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { width: min(100%, 610px); padding: 36px 42px 34px; background: #171717; border: 1px solid #6b3514; border-radius: 30px; box-shadow: 0 24px 80px #000b; outline: 1px solid #2b180d; outline-offset: -10px; }
     .brand { display: flex; align-items: center; gap: 12px; color: #ff7a00; font-weight: 850; letter-spacing: .12em; }
     .brand img { width: 44px; height: 44px; object-fit: contain; border-radius: 12px; }
-    .eyebrow { margin-top: 30px; color: #ff9a42; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
-    h1 { margin: 8px 0 10px; font-size: clamp(27px, 6vw, 42px); line-height: 1.08; }
-    p { color: #bdbdbd; line-height: 1.55; }
-    .room-card { margin: 24px 0; padding: 18px; border-radius: 18px; background: #0d0d0d; border: 1px solid #292929; }
-    .room-label { color: #898989; font-size: 12px; font-weight: 700; }
-    .room { margin-top: 6px; color: #ff9a42; font-size: 38px; font-weight: 850; letter-spacing: .16em; }
+    .eyebrow { margin-top: 38px; color: #ff9a42; font-size: 12px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 10px 0 12px; font-size: clamp(34px, 7vw, 52px); line-height: 1.02; letter-spacing: -.04em; }
+    p { color: #bdbdbd; line-height: 1.55; margin: 0; }
+    .room-card { margin: 20px 0; padding: 18px 22px; border-radius: 18px; background: #0d0d0d; border: 1px solid #2b2b2b; }
+    .room-label { color: #898989; font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+    .room { margin-top: 7px; color: #ff9a42; font-size: 38px; font-weight: 900; letter-spacing: .16em; }
     a { display: block; padding: 15px 24px; border-radius: 14px; background: #ff7a00; color: #090909; text-align: center; font-weight: 850; text-decoration: none; transition: transform .15s, background .15s; }
     a:hover { background: #ff9434; transform: translateY(-1px); }
     .hint { margin: 18px 0 0; font-size: 13px; }
     .state { margin: 18px 0 0; padding: 13px 15px; border-radius: 12px; background: #21170f; color: #ffb16b; font-weight: 700; }
     .state.error { background: #2a1111; color: #ff8f8f; border: 1px solid #713333; }
-    .state.ok { background: #10251b; color: #8ff0b1; border: 1px solid #246b42; }
-    .live-card { margin: 18px 0; padding: 16px; border: 1px solid #4b2814; border-radius: 18px; background: #120d0a; }
+    .state.ok { padding: 0; background: transparent; color: #bdbdbd; border: 0; }
+    .live-card { margin: 18px 0 20px; padding: 22px; border: 1px solid #6d3515; border-radius: 18px; background: #1d1009; }
     .live-head { display: flex; align-items: center; gap: 10px; color: #ff9a42; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .live-head > span:last-child { display: grid; gap: 2px; color: #fff; font-size: 16px; letter-spacing: 0; text-transform: none; }
+    .live-head small { color: #9c9c9c; font-size: 12px; font-weight: 600; }
     .avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #ff7a00; color: #111; font-weight: 900; }
-    .track { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+    .track { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 8px 0 0; }
     .cover { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #25150b; }
+    .track-label { color: #898989; font-size: 11px; font-weight: 850; letter-spacing: .08em; }
     .track-title { font-size: 18px; font-weight: 800; }
     .track-artist { margin-top: 3px; color: #bdbdbd; font-size: 14px; }
-    .track-status { margin-top: 10px; color: #8ff0b1; font-size: 12px; font-weight: 700; }
+    .track-status { margin-top: 10px; color: #ffb16b; font-size: 12px; font-weight: 750; }
+    .progress { height: 5px; margin: 14px 0 0 82px; border-radius: 999px; background: #454545; }
     a.disabled { pointer-events: none; opacity: .5; }
   </style>
 </head>
@@ -38,14 +42,14 @@
   <main>
     <div class="brand"><img src="./logo.png" alt="Rustify logosu"><div>RUSTIFY</div></div>
     <div class="eyebrow">Birlikte Dinle</div>
-    <h1>Birlikte dinlemeye katıl</h1>
+    <h1>Aynı müzikte buluşun.</h1>
     <p>Bir arkadaşın seni Rustify odasına davet etti. Odaya katıl ve aynı müziği eş zamanlı dinle.</p>
+    <div class="live-card">
+      <div class="live-head"><span class="avatar" id="owner-avatar">O</span><span><strong id="owner">Oda sahibi</strong><small id="owner-sub">Rustify odası</small></span></div>
+      <div class="track"><img class="cover" id="cover" src="./logo.png" alt="Şarkı kapağı"><div><div class="track-label">ŞU ANDA DİNLİYOR</div><div class="track-title" id="track-title">Şarkı bekleniyor</div><div class="track-artist" id="track-artist">Odaya katılınca burada görünecek</div><div class="track-status" id="track-status">Hazır</div></div></div><div class="progress"></div>
+    </div>
     <div class="room-card"><div class="room-label">ODA KODU</div><div class="room" id="room">---</div></div>
     <div class="state" id="state">Oda kontrol ediliyor…</div>
-    <div class="live-card">
-      <div class="live-head"><span class="avatar" id="owner-avatar">R</span><span id="owner">Oda sahibi bekleniyor</span></div>
-      <div class="track"><img class="cover" id="cover" src="./logo.png" alt="Şarkı kapağı"><div><div class="track-title" id="track-title">Şarkı bekleniyor</div><div class="track-artist" id="track-artist">Odaya katılınca burada görünecek</div><div class="track-status" id="track-status">Hazır</div></div></div>
-    </div>
     <a id="open" class="disabled" href="#">Rustify’ı aç ve katıl</a>
     <p class="hint">Uygulama açılmazsa Rustify’ı çalıştırıp yukarıdaki oda kodunu gir.</p>
   </main>
@@ -56,6 +60,7 @@
     document.querySelector('#room').textContent = valid ? room : 'GEÇERSİZ';
     const open = document.querySelector('#open');
     const owner = document.querySelector('#owner');
+    const ownerSub = document.querySelector('#owner-sub');
     const ownerAvatar = document.querySelector('#owner-avatar');
     const trackTitle = document.querySelector('#track-title');
     const trackArtist = document.querySelector('#track-artist');
@@ -70,7 +75,8 @@
     function showOwner(people) {
       if (!people.length) return;
       const person = people[0];
-      owner.textContent = person.name + ' odası';
+      owner.textContent = person.name;
+      ownerSub.textContent = 'Rustify odası';
       ownerAvatar.textContent = person.name.trim().charAt(0).toUpperCase() || 'R';
     }
     function invalid(message) {
@@ -99,7 +105,7 @@
           if (!people.length) return;
           showOwner(people);
           settled = true; clearTimeout(timer);
-          state.textContent = 'Oda aktif · ' + people.length + ' kişi bağlı';
+          state.textContent = people.length + ' kişi odada';
           state.className = 'state ok';
           open.href = `rustify://join?room=${encodeURIComponent(room)}`;
           open.classList.remove('disabled');
