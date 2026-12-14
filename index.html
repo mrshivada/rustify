@@ -68,9 +68,9 @@
         if (data.event === 'presence_state') {
           const presence = data.payload && data.payload.presence ? data.payload.presence : {};
           const names = Object.keys(presence).filter(name => name !== key);
-          if (names.length <= 1) { clearTimeout(timer); fail(); return; }
+          if (names.length === 0) { clearTimeout(timer); fail(); return; }
           settled = true; clearTimeout(timer); ws.close();
-          state.textContent = 'Oda aktif · ' + (names.length - 1) + ' kişi bağlı';
+          state.textContent = 'Oda aktif · ' + names.length + ' kişi bağlı';
           state.className = 'state ok';
           open.href = `rustify://join?room=${encodeURIComponent(room)}`;
           open.classList.remove('disabled');
