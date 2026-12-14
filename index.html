@@ -62,12 +62,12 @@
       let settled = false;
       const fail = () => { if (!settled) { settled = true; try { ws.close(); } catch (_) {} invalid('Bu oda bulunamadı veya artık aktif değil.'); } };
       const timer = setTimeout(fail, 6500);
-      ws.onopen = () => ws.send(JSON.stringify({ topic, event: 'phx_join', ref: '1', payload: { config: { broadcast: { ack: true, self: false }, presence: { key }, private: false } } }));
+      ws.onopen = () => ws.send(JSON.stringify({ topic, event: 'phx_join', ref: '1', join_ref: '1', payload: { config: { broadcast: { ack: true, self: false }, presence: { enabled: true, key }, private: false } } }));
       ws.onmessage = event => {
         let data; try { data = JSON.parse(event.data); } catch (_) { return; }
         if (data.event === 'presence_state' || data.event === 'presence_diff') {
           const presence = data.event === 'presence_state'
-            ? ((data.payload && data.payload.presence) || {})
+            ? ((data.payload && (data.payload.presence || data.payload)) || {})
             : ((data.payload && data.payload.joins) || {});
           const names = Object.keys(presence).filter(name => name !== key);
           if (names.length === 0) { clearTimeout(timer); fail(); return; }
