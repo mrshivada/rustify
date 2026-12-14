@@ -1,1 +1,85 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rustify · Birlikte Dinle</title><style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#080808;color:#fff;font:16px system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}body:before{content:"";position:fixed;inset:-15%;z-index:-2;background:var(--cover,radial-gradient(circle at 50% 0%,#4c230b,#080808 65%));background-size:cover;background-position:center;filter:blur(42px) saturate(1.4);opacity:.34;transform:scale(1.15)}body:after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(135deg,#050505cc,#080808f2)}.shell{width:min(100%,650px);padding:12px;background:linear-gradient(135deg,#47200c,#17100b);border:1px solid #70401e;border-radius:30px;box-shadow:0 30px 110px #000d}.card{padding:34px;border-radius:22px;background:#151515ee;border:1px solid #303030;animation:rise .55s ease-out}@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}.brand{display:flex;align-items:center;gap:13px;color:#ff7a00;font-weight:850;letter-spacing:.13em}.brand-mark{width:48px;height:48px;display:block;object-fit:contain;border-radius:50%;box-shadow:0 8px 22px #d9570055}.eyebrow{margin-top:36px;color:#ff9a42;font-size:11px;font-weight:850;letter-spacing:.16em}.h1{margin:9px 0 12px;font-size:clamp(30px,7vw,48px);font-weight:850;line-height:1.04;letter-spacing:-.03em}p{color:#b8b8b8;line-height:1.6}.owner{display:flex;align-items:center;gap:10px;margin:22px 0 18px;color:#ddd;font-weight:700}.avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#ff7a00;color:#0a0704;font-weight:900}.muted{color:#888;font-size:13px;font-weight:500}.track{display:flex;gap:15px;align-items:center;margin:22px 0;padding:14px;border:1px solid #333;border-radius:18px;background:#0c0c0cf2}.cover{width:82px;height:82px;flex:none;object-fit:cover;border-radius:13px;background:#2a160b}.track-title{font-size:18px;font-weight:800}.track-artist{margin-top:4px;color:#aaa}.bar{height:5px;margin-top:15px;border-radius:9px;background:#373737;overflow:hidden}.bar i{display:block;height:100%;width:var(--progress,0%);background:#ff7a00}.room{margin:22px 0 18px;padding:18px 20px;border-radius:18px;background:#0c0c0c;border:1px solid #303030}.label{color:#777;font-size:11px;font-weight:800;letter-spacing:.13em}.code{margin-top:7px;color:#ff9a42;font-size:40px;font-weight:900;letter-spacing:.18em}.people{margin:12px 0;color:#d8d8d8;font-size:14px}.open{display:block;padding:16px 22px;border-radius:14px;background:#ff7a00;color:#0a0704;text-align:center;font-weight:850;text-decoration:none;transition:.16s}.open:hover{background:#ff9a42;transform:translateY(-2px)}.hint{margin:17px 0 0;font-size:13px}.state{padding:24px;text-align:center;border:1px solid #713b1c;border-radius:18px;background:#1b110bdd;color:#ffb16a}.error{border-color:#71302a;background:#1b0e0ddd;color:#ff9b8f}</style></head><body><main class="shell"><section class="card"><div class="brand"><img class="brand-mark" src="logo.png" alt="Rustify logosu"><div>RUSTIFY</div></div><div id="content"><div class="eyebrow">BİRLİKTE DİNLE</div><div class="h1">Aynı müzikte buluşun.</div><p>Bir arkadaşın seni Rustify odasına davet etti. Odaya katıl ve müziği arkadaşlarınla eş zamanlı dinle.</p><div class="owner"><div class="avatar" id="avatar">R</div><div><div id="owner">Oda sahibi</div><div class="muted">Rustify odası</div></div></div><div class="track" id="track"><div class="cover" id="cover"></div><div style="flex:1"><div class="muted">ŞU ANDA DİNLİYOR</div><div class="track-title" id="trackName">Şarkı bekleniyor</div><div class="track-artist" id="artist">Odaya katılınca burada görünecek</div><div class="bar"><i id="progress"></i></div></div></div><div class="room"><div class="label">ODA KODU</div><div class="code" id="roomCode">---</div></div><div class="people" id="people">1 kişi odada</div><a class="open" id="open" href="#">Rustify’ı aç ve katıl</a><p class="hint">Uygulama açılmazsa Rustify’ı çalıştırıp oda kodunu elle girebilirsin.</p></div></section></main><script>const q=new URLSearchParams(location.search),room=(q.get("room")||"").trim().toUpperCase(),valid=/^[A-Z0-9]{4,12}$/.test(room),closed=q.get("status")==="closed",owner=q.get("owner")||"Oda sahibi",track=q.get("track"),artist=q.get("artist"),cover=q.get("cover"),people=Math.max(1,parseInt(q.get("people")||"1",10)||1),progress=Math.max(0,Math.min(100,parseInt(q.get("progress")||"0",10)||0));document.querySelector("#roomCode").textContent=valid?room:"GEÇERSİZ";document.querySelector("#owner").textContent=owner;document.querySelector("#avatar").textContent=(owner.trim()[0]||"R").toUpperCase();document.querySelector("#people").textContent=people+" kişi odada";document.querySelector("#trackName").textContent=track||"Şarkı bekleniyor";document.querySelector("#artist").textContent=artist||"Odaya katılınca burada görünecek";document.querySelector("#progress").style.setProperty("--progress",progress+"%");if(cover){document.querySelector("#cover").style.backgroundImage="url("+JSON.stringify(cover)+")";document.body.style.setProperty("--cover","url("+JSON.stringify(cover)+")")}const open=document.querySelector("#open");open.href=valid&&!closed?"rustify://join?room="+encodeURIComponent(room):"#";if(!valid||closed){document.querySelector("#content").innerHTML='<div class="state error"><strong>Bu oda artık kullanılamıyor.</strong><p>Oda kodunu kontrol edip Rustify’dan yeni bir oda oluşturabilirsin.</p></div>'}else if(!track){document.querySelector("#track").classList.add("state")}</script></body></html>
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rustify · Odaya katıl</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 0%, #43200c 0, #090909 58%); color: #fff; font: 16px system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { width: min(100%, 560px); padding: 34px; background: rgba(20,20,20,.96); border: 1px solid #603012; border-radius: 28px; box-shadow: 0 24px 80px #000b; }
+    .brand { display: flex; align-items: center; gap: 12px; color: #ff7a00; font-weight: 850; letter-spacing: .12em; }
+    .brand-mark { width: 42px; height: 42px; position: relative; display: grid; place-items: center; border-radius: 50%; background: #d95700; }
+    .brand-mark i { position: absolute; display: block; width: 25px; height: 6px; border-radius: 999px; background: #090909; transform: rotate(10deg); }
+    .brand-mark i:nth-child(1) { top: 13px; width: 26px; }
+    .brand-mark i:nth-child(2) { top: 19px; width: 23px; }
+    .brand-mark i:nth-child(3) { top: 25px; width: 19px; }
+    .eyebrow { margin-top: 30px; color: #ff9a42; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 8px 0 10px; font-size: clamp(27px, 6vw, 42px); line-height: 1.08; }
+    p { color: #bdbdbd; line-height: 1.55; }
+    .room-card { margin: 24px 0; padding: 18px; border-radius: 18px; background: #0d0d0d; border: 1px solid #292929; }
+    .room-label { color: #898989; font-size: 12px; font-weight: 700; }
+    .room { margin-top: 6px; color: #ff9a42; font-size: 38px; font-weight: 850; letter-spacing: .16em; }
+    a { display: block; padding: 15px 24px; border-radius: 14px; background: #ff7a00; color: #090909; text-align: center; font-weight: 850; text-decoration: none; transition: transform .15s, background .15s; }
+    a:hover { background: #ff9434; transform: translateY(-1px); }
+    .hint { margin: 18px 0 0; font-size: 13px; }
+    .state { margin: 18px 0 0; padding: 13px 15px; border-radius: 12px; background: #21170f; color: #ffb16b; font-weight: 700; }
+    .state.error { background: #2a1111; color: #ff8f8f; border: 1px solid #713333; }
+    .state.ok { background: #10251b; color: #8ff0b1; border: 1px solid #246b42; }
+    a.disabled { pointer-events: none; opacity: .5; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand"><div class="brand-mark"><i></i><i></i><i></i></div><div>RUSTIFY</div></div>
+    <div class="eyebrow">Birlikte Dinle</div>
+    <h1>Birlikte dinlemeye katıl</h1>
+    <p>Bir arkadaşın seni Rustify odasına davet etti. Odaya katıl ve aynı müziği eş zamanlı dinle.</p>
+    <div class="room-card"><div class="room-label">ODA KODU</div><div class="room" id="room">---</div></div>
+    <div class="state" id="state">Oda kontrol ediliyor…</div>
+    <a id="open" class="disabled" href="#">Rustify’ı aç ve katıl</a>
+    <p class="hint">Uygulama açılmazsa Rustify’ı çalıştırıp yukarıdaki oda kodunu gir.</p>
+  </main>
+  <script>
+    const room = (new URLSearchParams(location.search).get('room') || '').trim().toUpperCase();
+    const valid = /^[A-Z0-9]{4,12}$/.test(room);
+    const state = document.querySelector('#state');
+    document.querySelector('#room').textContent = valid ? room : 'GEÇERSİZ';
+    const open = document.querySelector('#open');
+    function invalid(message) {
+      state.textContent = message;
+      state.className = 'state error';
+      open.textContent = 'Oda bulunamadı';
+      open.removeAttribute('href');
+      open.classList.add('disabled');
+    }
+    function checkRoom() {
+      if (!valid) { invalid('Geçerli bir oda kodu yok.'); return; }
+      const key = 'invite-preview-' + Math.random().toString(36).slice(2, 10);
+      const topic = `realtime:${room}`;
+      const ws = new WebSocket(`wss://pwtkbnlpkshizmmqovti.supabase.co/realtime/v1/websocket?apikey=${encodeURIComponent('sb_publishable_64rQNYQwMcMLIsEr66lzxA_ge-RBJ5O')}&vsn=1.0.0`);
+      let settled = false;
+      const fail = () => { if (!settled) { settled = true; try { ws.close(); } catch (_) {} invalid('Bu oda bulunamadı veya artık aktif değil.'); } };
+      const timer = setTimeout(fail, 6500);
+      ws.onopen = () => ws.send(JSON.stringify({ topic, event: 'phx_join', ref: '1', payload: { config: { broadcast: { ack: true, self: false }, presence: { key }, private: false } } }));
+      ws.onmessage = event => {
+        let data; try { data = JSON.parse(event.data); } catch (_) { return; }
+        if (data.event === 'presence_state') {
+          const presence = data.payload && data.payload.presence ? data.payload.presence : {};
+          const names = Object.keys(presence).filter(name => name !== key);
+          if (names.length === 0) { clearTimeout(timer); fail(); return; }
+          settled = true; clearTimeout(timer); ws.close();
+          state.textContent = 'Oda aktif · ' + names.length + ' kişi bağlı';
+          state.className = 'state ok';
+          open.href = `rustify://join?room=${encodeURIComponent(room)}`;
+          open.classList.remove('disabled');
+        }
+      };
+      ws.onerror = fail;
+      ws.onclose = () => { if (!settled) fail(); };
+    }
+    checkRoom();
+  </script>
+</body>
+</html>
