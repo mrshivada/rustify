@@ -10,11 +10,7 @@
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(circle at 50% 0%, #43200c 0, #090909 58%); color: #fff; font: 16px system-ui, -apple-system, "Segoe UI", sans-serif; }
     main { width: min(100%, 560px); padding: 34px; background: rgba(20,20,20,.96); border: 1px solid #603012; border-radius: 28px; box-shadow: 0 24px 80px #000b; }
     .brand { display: flex; align-items: center; gap: 12px; color: #ff7a00; font-weight: 850; letter-spacing: .12em; }
-    .brand-mark { width: 42px; height: 42px; position: relative; display: grid; place-items: center; border-radius: 50%; background: #d95700; }
-    .brand-mark i { position: absolute; display: block; width: 25px; height: 6px; border-radius: 999px; background: #090909; transform: rotate(10deg); }
-    .brand-mark i:nth-child(1) { top: 13px; width: 26px; }
-    .brand-mark i:nth-child(2) { top: 19px; width: 23px; }
-    .brand-mark i:nth-child(3) { top: 25px; width: 19px; }
+    .brand img { width: 44px; height: 44px; object-fit: contain; border-radius: 12px; }
     .eyebrow { margin-top: 30px; color: #ff9a42; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
     h1 { margin: 8px 0 10px; font-size: clamp(27px, 6vw, 42px); line-height: 1.08; }
     p { color: #bdbdbd; line-height: 1.55; }
@@ -27,17 +23,29 @@
     .state { margin: 18px 0 0; padding: 13px 15px; border-radius: 12px; background: #21170f; color: #ffb16b; font-weight: 700; }
     .state.error { background: #2a1111; color: #ff8f8f; border: 1px solid #713333; }
     .state.ok { background: #10251b; color: #8ff0b1; border: 1px solid #246b42; }
+    .live-card { margin: 18px 0; padding: 16px; border: 1px solid #4b2814; border-radius: 18px; background: #120d0a; }
+    .live-head { display: flex; align-items: center; gap: 10px; color: #ff9a42; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .avatar { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #ff7a00; color: #111; font-weight: 900; }
+    .track { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+    .cover { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #25150b; }
+    .track-title { font-size: 18px; font-weight: 800; }
+    .track-artist { margin-top: 3px; color: #bdbdbd; font-size: 14px; }
+    .track-status { margin-top: 10px; color: #8ff0b1; font-size: 12px; font-weight: 700; }
     a.disabled { pointer-events: none; opacity: .5; }
   </style>
 </head>
 <body>
   <main>
-    <div class="brand"><div class="brand-mark"><i></i><i></i><i></i></div><div>RUSTIFY</div></div>
+    <div class="brand"><img src="./logo.png" alt="Rustify logosu"><div>RUSTIFY</div></div>
     <div class="eyebrow">Birlikte Dinle</div>
     <h1>Birlikte dinlemeye katıl</h1>
     <p>Bir arkadaşın seni Rustify odasına davet etti. Odaya katıl ve aynı müziği eş zamanlı dinle.</p>
     <div class="room-card"><div class="room-label">ODA KODU</div><div class="room" id="room">---</div></div>
     <div class="state" id="state">Oda kontrol ediliyor…</div>
+    <div class="live-card">
+      <div class="live-head"><span class="avatar" id="owner-avatar">R</span><span id="owner">Oda sahibi bekleniyor</span></div>
+      <div class="track"><img class="cover" id="cover" src="./logo.png" alt="Şarkı kapağı"><div><div class="track-title" id="track-title">Şarkı bekleniyor</div><div class="track-artist" id="track-artist">Odaya katılınca burada görünecek</div><div class="track-status" id="track-status">Hazır</div></div></div>
+    </div>
     <a id="open" class="disabled" href="#">Rustify’ı aç ve katıl</a>
     <p class="hint">Uygulama açılmazsa Rustify’ı çalıştırıp yukarıdaki oda kodunu gir.</p>
   </main>
@@ -47,6 +55,24 @@
     const state = document.querySelector('#state');
     document.querySelector('#room').textContent = valid ? room : 'GEÇERSİZ';
     const open = document.querySelector('#open');
+    const owner = document.querySelector('#owner');
+    const ownerAvatar = document.querySelector('#owner-avatar');
+    const trackTitle = document.querySelector('#track-title');
+    const trackArtist = document.querySelector('#track-artist');
+    const trackStatus = document.querySelector('#track-status');
+    const cover = document.querySelector('#cover');
+    function presencePeople(presence, ignoredKey) {
+      return Object.entries(presence || {}).filter(([name]) => name !== ignoredKey).map(([name, value]) => {
+        const display = value?.metas?.[0]?.name || name;
+        return { key: name, name: display };
+      });
+    }
+    function showOwner(people) {
+      if (!people.length) return;
+      const person = people[0];
+      owner.textContent = person.name + ' odası';
+      ownerAvatar.textContent = person.name.trim().charAt(0).toUpperCase() || 'R';
+    }
     function invalid(message) {
       state.textContent = message;
       state.className = 'state error';
@@ -69,13 +95,21 @@
           const presence = data.event === 'presence_state'
             ? ((data.payload && (data.payload.presence || data.payload)) || {})
             : ((data.payload && data.payload.joins) || {});
-          const names = Object.keys(presence).filter(name => name !== key);
-          if (names.length === 0) { clearTimeout(timer); fail(); return; }
-          settled = true; clearTimeout(timer); ws.close();
-          state.textContent = 'Oda aktif · ' + names.length + ' kişi bağlı';
+          const people = presencePeople(presence, key);
+          if (!people.length) return;
+          showOwner(people);
+          settled = true; clearTimeout(timer);
+          state.textContent = 'Oda aktif · ' + people.length + ' kişi bağlı';
           state.className = 'state ok';
           open.href = `rustify://join?room=${encodeURIComponent(room)}`;
           open.classList.remove('disabled');
+        }
+        if (data.event === 'broadcast' && data.payload?.event === 'playback') {
+          const playback = data.payload.payload || {};
+          if (playback.track_name) trackTitle.textContent = playback.track_name;
+          if (playback.artists) trackArtist.textContent = playback.artists;
+          trackStatus.textContent = playback.is_playing ? 'Şu anda dinleniyor' : 'Duraklatıldı';
+          if (playback.cover_url) cover.src = playback.cover_url;
         }
       };
       ws.onerror = fail;
